@@ -1,0 +1,18 @@
+regime: slip
+seed: 123
+N: 5
+n0: 5
+kBT: 4.114
+force_protocol: constant
+forces: [0, 2, 5, 10, 15, 20, 30, 40, 60]
+n_replicates: 200
+t_max: 200.0
+
+params:
+  koff0: 0.1
+  dx_off: 0.5
+  kon0: 0.02
+  dx_on: 0.2
+  lambda0: 0.0
+  lambda1: 0.0
+  lambda2: 0.1

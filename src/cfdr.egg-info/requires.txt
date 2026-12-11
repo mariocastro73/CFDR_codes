@@ -1,0 +1,7 @@
+numpy
+pandas
+scipy
+pyyaml
+tqdm
+pymc
+arviz

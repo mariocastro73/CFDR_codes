@@ -1,0 +1,13 @@
+N: 5
+kBT: 4.114
+n0: 5
+params:
+  dx_off: 0.5
+  dx_on: 0.2
+  koff0: 0.1
+  kon0: 0.02
+  lambda0: 0.0
+  lambda1: 0.08
+  lambda2: 0.08
+regime: catch
+t_max: 200.0

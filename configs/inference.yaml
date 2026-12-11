@@ -1,0 +1,37 @@
+seed: 789
+sampler: nuts
+n_chains: 4
+n_samples: 2000
+tune: 1000
+
+fixed:
+  N: 5
+  kBT: 4.114
+
+priors:
+  koff0:
+    type: lognormal
+    mu: -2.3
+    sigma: 1.0
+  dx_off:
+    type: uniform
+    lower: 0.01
+    upper: 2.0
+  kon0:
+    type: lognormal
+    mu: -4.0
+    sigma: 1.5
+  dx_on:
+    type: uniform
+    lower: 0.01
+    upper: 2.0
+  lambda0:
+    type: halfnormal
+    sigma: 0.5
+  lambda1:
+    type: halfnormal
+    sigma: 0.5
+  lambda2:
+    type: uniform
+    lower: 0.001
+    upper: 1.0
