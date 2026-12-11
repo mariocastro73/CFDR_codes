@@ -19,7 +19,7 @@ inference.
 Requires [uv](https://docs.astral.sh/uv/). From the repository root:
 
 ```bash
-uv sync           # creates .venv with Python 3.12 and the locked dependencies
+uv sync           # creates .venv with Python >= 3.12 and the dependencies
 uv run pytest -q  # about 15 s
 ```
 
@@ -28,7 +28,7 @@ The package `cfdr` (in `src/cfdr/`) is installed in editable mode; scripts impor
 ## Layout
 
 ```
-src/cfdr/     model, simulation, likelihoods, samplers (see MANIFEST.md)
+src/cfdr/     model, simulation, likelihoods, samplers, movie frame analysis
 scripts/      NN_name.py: one analysis per script, numbered in run order
 configs/      YAML settings of the synthetic constant-force study (catch, slip, priors)
 data/
@@ -39,8 +39,6 @@ data/
 results/      results/<script stem>/*.csv, created by the scripts
 tests/        pytest suite
 ```
-
-`MANIFEST.md` maps every script to the original script number and to the paper result.
 
 ## Running
 
@@ -58,12 +56,13 @@ check that the pipeline runs; quick results are not the paper numbers.
 
 Results are deterministic: every random stream is seeded from fixed values (config `seed`,
 replicate index, chain index) listed in each script's docstring. Bitwise reproducibility
-assumes the locked dependency versions (`uv.lock`) and the same platform.
+also requires the same dependency versions and platform.
 
 ### Order and dependencies
 
 | step | command | runtime (default) | needs |
 |---|---|---|---|
+| MD contact counts | `scripts/00_md_movie_counts.py FRAMES_DIR --case {catch,slip}` | minutes per movie | movie frames, `tesseract` (see below) |
 | synthetic data | `scripts/01_generate_synthetic_data.py` | seconds | |
 | HMC fit | `scripts/03_fit_synthetic_hmc.py` | ~30 s | `data/synthetic/catch_trajectories.csv` |
 | PPC | `scripts/05_posterior_predictive_check.py` | ~10 s | 03 |
@@ -97,20 +96,41 @@ Notes on defaults:
 - `01_generate_synthetic_data.py` writes to `results/01_generate_synthetic_data/`; it reproduces
   `data/synthetic/catch_trajectories.csv` byte for byte.
 
+## Contact counts from the MD movies
+
+`data/md/` holds the hydrogen-bond counts `n(t)` extracted from two steered-MD movies of
+Sibener et al., *Cell* 174:672 (2018), doi:[10.1016/j.cell.2018.06.017](https://doi.org/10.1016/j.cell.2018.06.017):
+Video S3 (TCR55-Pep20, catch bond) and Video S4 (TCR55-HIV, slip bond), in the article's
+Supplemental Information. The movies and their frames are not in this repository. To rebuild
+the counts:
+
+1. Download Videos S3 and S4 from the Supplemental Information of the article.
+2. Extract every frame as JPEG (600 frames of 1920x1080 per movie), e.g.
+   `mkdir frames_catch && ffmpeg -i <video_S3>.mp4 frames_catch/frame_%06d.jpg`.
+   The pixel thresholds assume this resolution; JPEG encoder settings may shift a few counts.
+3. Install `tesseract` (OCR of the pulling coordinate printed on each frame) and run
+   `OMP_NUM_THREADS=1 uv run python scripts/00_md_movie_counts.py frames_catch --case catch`
+   (and likewise for `slip`).
+
+The output `results/00_md_movie_counts/summary_<case>.csv` has the format of
+`data/md/hbonds_summary_<case>_v2_clean.csv`: pulling coordinate `x_A` (Angstrom), median and
+minimum bond count over nine clustering settings, and `n_clean`, the minimum count with
+frame-to-frame steps clipped to +-1, which the MD scripts use. With our frames the catch
+summary is reproduced exactly.
+
 ## Outputs
 
 Every script writes to `results/<script stem>/`. CSV files have a header and units in the
 column names (`force_pN`, `lifetime_s`, `koff0_per_s`, `dx_off_nm`, `lambda1_per_s_per_pN`,
 `time_ns`, ...). Posterior results come as summaries (quantiles, mean, sd, Rhat, true value
 when known) and, where needed, thinned draws. Markov chains that other scripts reload are also
-stored as `.npz` (not tracked by git). The `results/` folder in the repository holds the outputs
-of the cheaper scripts run at their defaults.
+stored as `.npz`. The `results/` folder is not distributed; the scripts create it.
 
 ## Tests
 
 `uv run pytest -q` checks the likelihoods (path likelihood against matrix exponentials and
-quadrature, lifetimes-only likelihood, MD frame likelihood).
+quadrature, lifetimes-only likelihood, MD frame likelihood, movie bond counting).
 
 ## License
 
-No license has been chosen yet. Until one is added, all rights are reserved by the authors.
+MIT (see `LICENSE`).

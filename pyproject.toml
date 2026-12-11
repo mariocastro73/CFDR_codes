@@ -12,6 +12,7 @@ dependencies = [
     "tqdm",
     "pymc",
     "arviz",
+    "pillow",
 ]
 
 [dependency-groups]
