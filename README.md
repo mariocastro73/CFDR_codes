@@ -79,6 +79,8 @@ also requires the same dependency versions and platform.
 | SR datasets | `scripts/30_sr_lifetime_crossfit.py gen const PROTO SEED` | seconds | 30 fwd const |
 | n(t) cross-fits | `scripts/31_sr_nt_crossfit.py PROTO SEED`, `scripts/32_cfdr_nt_reverse_crossfit.py PROTO SEED` | tens of minutes | 30 fwd const (31) |
 | model recovery | `scripts/42_model_recovery_summary.py` | 1 s | 28, 30, 31, 32 |
+| protocol phase diagrams | `scripts/52_protocol_phase_diagrams.py [--n-procs 24]` | ~1.5 h (24 procs); `--quick` 4 min | |
+| protocol PPC | `scripts/53_protocol_ppc.py {const,ramp,sat}` | seconds | 23 (same tag) |
 | MD design studies | `scripts/34_design_study.py [--total-ns 400]`, `35_...`, `36_...`, `37_...` | 20 s to ~10 min | |
 | exact-lifetime checks | `scripts/38_...`, `39_...`, `43_... --seed {1,2,3}`, `45_...`, `46_...`, `48_...` | seconds | |
 | Choi fits | `scripts/40_choi_bayesian_fit.py Naive_OT1_and_<PAIR>` (see its docstring for the full loop) | ~1 min per model | `data/choi2023/` |
